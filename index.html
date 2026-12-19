@@ -14,5 +14,39 @@ a{background:#9E0506;color:white;text-decoration:none;font-weight:bold;display:f
 </style>
 <main><img class="logo" src="logo.webp" alt="Don't Stop"><img class="car" src="main0.webp" alt="">
 <h1>Перевал Акина</h1><p>4 машины · 6,02 км серпантина<br>20 треков без интернета</p>
-<a href="https://github.com/mirmac102-web/Dont-Stop/releases/download/dont-stop-v1.3.0/Dont-Stop.apk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>Скачать APK</a>
-<small>Android 8.0+　·　v1.3.0　·　138 МБ</small></main></html>
+<a id="get" href="#download"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>Скачать APK</span></a>
+<small>Android 8.0+　·　v1.3.0　·　138 МБ</small><small id="status" role="status"></small></main>
+<script>
+const button=document.querySelector('#get'),label=button.querySelector('span'),info=document.querySelector('#status')
+let busy=false
+button.onclick=async event=>{
+ if(button.download)return
+ event.preventDefault()
+ if(busy)return
+ busy=true
+ try{
+  const parts=[]
+  info.textContent='Не закрывай страницу до конца загрузки'
+  for(let i=0;i<6;i++){
+   label.textContent='Загрузка · '+(i+1)+' / 6'
+   const res=await fetch('game-0'+i)
+   if(!res.ok)throw Error()
+   parts.push(await res.blob())
+  }
+  label.textContent='Проверка файла…'
+  const apk=new Blob(parts,{type:'application/vnd.android.package-archive'})
+  if(apk.size!==144431421)throw Error()
+  const hash=await crypto.subtle.digest('SHA-256',await apk.arrayBuffer())
+  if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!=='4f8cb9b25be6e8f5a591836b45cd668f2d4db8dd62d4420a75679c54c69e231a')throw Error()
+  button.href=URL.createObjectURL(apk)
+  button.download='Dont-Stop.apk'
+  label.textContent='Сохранить APK'
+  info.textContent='Файл проверен. Если загрузка не началась, нажми ещё раз.'
+  button.click()
+ }catch{
+  busy=false
+  label.textContent='Повторить'
+  info.textContent='Не удалось загрузить или проверить APK.'
+ }
+}
+</script></html>
